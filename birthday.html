@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>祝最亲爱的妈妈生日快乐！</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap');
+        
+        body {
+            background: linear-gradient(135deg, #fff5f5 0%, #fed7e2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+
+        .chinese-font {
+            font-family: 'Ma Shan Zheng', cursive;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 182, 193, 0.3);
+            box-shadow: 0 15px 35px rgba(255, 105, 180, 0.15);
+        }
+
+        .floating {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        .heart {
+            color: #ff6b6b;
+            position: absolute;
+            pointer-events: none;
+            z-index: 0;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4">
+
+    <!-- 装饰元素 -->
+    <div id="decorations"></div>
+
+    <main class="relative z-10 w-full max-w-2xl">
+        <div class="glass-card rounded-3xl p-8 md:p-12 text-center relative overflow-hidden">
+            
+            <!-- 顶部图标 -->
+            <div class="flex justify-center mb-6">
+                <div class="bg-pink-100 p-4 rounded-full floating">
+                    <i data-lucide="cake" class="w-12 h-12 text-pink-500"></i>
+                </div>
+            </div>
+
+            <!-- 标题 -->
+            <h1 class="chinese-font text-5xl md:text-6xl text-pink-600 mb-8 tracking-wider">
+                祝妈妈生日快乐
+            </h1>
+
+            <!-- 祝福语展示区 -->
+            <div class="min-h-[160px] flex items-center justify-center mb-8 px-4">
+                <p id="wish-text" class="text-xl md:text-2xl text-gray-700 leading-relaxed italic font-medium transition-opacity duration-500">
+                    点击下方按钮，接收您的生日惊喜...
+                </p>
+            </div>
+
+            <!-- 交互按钮 -->
+            <div class="flex flex-col items-center gap-4">
+                <button onclick="nextWish()" class="bg-pink-500 hover:bg-pink-600 text-white px-8 py-4 rounded-full text-lg font-bold shadow-lg transform transition hover:scale-110 active:scale-95 flex items-center gap-2">
+                    <i data-lucide="heart" fill="currentColor"></i>
+                    点击查看下一条祝福
+                </button>
+                <p class="text-pink-400 text-sm">您的孩子为您准备了多重惊喜</p>
+            </div>
+
+            <!-- 底部装饰 -->
+            <div class="mt-12 pt-8 border-t border-pink-100 flex justify-center gap-6 text-pink-400">
+                <i data-lucide="sun" class="w-6 h-6"></i>
+                <i data-lucide="sparkles" class="w-6 h-6"></i>
+                <i data-lucide="moon" class="w-6 h-6"></i>
+            </div>
+        </div>
+
+        <!-- 署名 -->
+        <div class="mt-8 text-center text-pink-600 font-bold tracking-widest opacity-80">
+            <p class="text-lg">您的孩子永远爱您 ❤️</p>
+        </div>
+    </main>
+
+    <script>
+        // 祝福语库
+        const wishes = [
+            "亲爱的妈妈，祝您生日快乐！愿您每一天都充满阳光和欢笑。",
+            "感谢您给予我生命，感谢您的养育之恩。妈妈，我爱您！",
+            "愿时光能走得慢一些，让您永远美丽动人。",
+            "祝妈妈：身体健康，万事如意，笑口常开，福寿双全！",
+            "岁月的流逝能磨平您的容颜，却磨不掉您对家人的爱。",
+            "在这个特别的日子里，想对您说：您辛苦了，我的超人妈妈。",
+            "愿您的心情像春天一样明媚，生活像糖果一样甜蜜。",
+            "祝您生日快乐！希望您的每一个愿望都能实现。",
+            "您是避风港，也是我的榜样。祝妈妈永远年轻漂亮！",
+            "岁月温柔，祝我的女神妈妈生日快乐，一生平安喜乐。",
+            "妈妈，您的爱是世间最无私的力量。祝您生日快乐！",
+            "愿您接下来的每一天，都有小惊喜，都有大幸福。",
+            "送上一束心花，祝您生日快乐，芬芳常在。",
+            "您陪我长大，我陪您变老。祝亲爱的妈妈生日快乐！",
+            "愿您眼中总有光芒，活成自己喜欢的模样。",
+            "妈妈，愿您的世界永远繁花似锦，温柔以待。",
+            "希望您每一天都像今天一样开心，不仅仅是生日这一天。",
+            "妈妈，您是我生命中最亮的星，照亮我前行的路。",
+            "祝您：笑口常开，好运连连，一生被爱，一生豁达。",
+            "愿您的生活充满了诗意和远方，也有眼前的温暖和安宁。",
+            "感谢您教会我勇敢和坚强，祝您生日快乐，我最敬爱的妈妈。"
+        ];
+
+        let currentWishIndex = -1;
+
+        // 初始化
+        function init() {
+            lucide.createIcons();
+            createFloatingDecor();
+            launchConfetti();
+        }
+
+        // 切换祝福语
+        function nextWish() {
+            const textElement = document.getElementById('wish-text');
+            textElement.style.opacity = 0;
+            
+            setTimeout(() => {
+                currentWishIndex = (currentWishIndex + 1) % wishes.length;
+                textElement.innerText = `“${wishes[currentWishIndex]}”`;
+                textElement.style.opacity = 1;
+                launchConfetti();
+            }, 500);
+        }
+
+        // 礼花特效
+        function launchConfetti() {
+            const duration = 3 * 1000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 3,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ff69b4', '#ff1493', '#ffd700']
+                });
+                confetti({
+                    particleCount: 3,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#ff69b4', '#ff1493', '#ffd700']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        // 背景浮动装饰
+        function createFloatingDecor() {
+            const container = document.getElementById('decorations');
+            const icons = ['heart', 'star', 'flower', 'cloud'];
+            
+            for (let i = 0; i < 15; i++) {
+                const div = document.createElement('div');
+                div.className = 'absolute floating opacity-20';
+                div.style.left = Math.random() * 100 + 'vw';
+                div.style.top = Math.random() * 100 + 'vh';
+                div.style.color = '#ff69b4';
+                div.innerHTML = `<i data-lucide="${icons[Math.floor(Math.random()*icons.length)]}" class="w-8 h-8"></i>`;
+                div.style.animationDelay = (Math.random() * 5) + 's';
+                container.appendChild(div);
+            }
+            lucide.createIcons();
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
